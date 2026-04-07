@@ -103,10 +103,12 @@ export class RindegastosService {
 
 }
 
-//Esta función itera el arreglo de gastos y separa aquellos
-//en los que por el tipo de documento deberían ser creados como journalentries
+//Con el informe, esta función itera el arreglo de gastos y separa aquellos
+//para saber como contabilizar dependiento del "Tipo de gestión"
 async createEntries(expenses: any, report: any, gestion: any){
-  console.log("entró a createEntries")
+
+
+//Primero los datos de cabecera
 
 
   const journalEntryLines = {
@@ -118,8 +120,7 @@ async createEntries(expenses: any, report: any, gestion: any){
             }
        };
 
-       console.log(journalEntryLines)
-
+//a continuación la iteración para las lineas
       for (var g of expenses['Expenses']) {
         
             await new Promise(resolve => setTimeout(resolve, 20000))
@@ -130,7 +131,8 @@ async createEntries(expenses: any, report: any, gestion: any){
             console.log("tipo de documento es " + tipoDoc)
       
 
-            //Si son FF, FEE o BH los creamos como facturas de proveedores
+           //Según el tipo de doc se define que cuenta se usa para la línea del débito, ya sea la AccountCode
+           //con la categoría del gasto, o el shortName con el proveedor
 
             if (tipoDoc !== 'BH' && tipoDoc !== '33' && tipoDoc !== '34'){
          
@@ -142,7 +144,7 @@ async createEntries(expenses: any, report: any, gestion: any){
                       Debit: g.OriginalAmount.toString(),
                       Credit: "0",
                       LineMemo: gestion + " " + report.ExpenseReports.ReportNumber + ". " + report.ExpenseReports.Employee.Name + ". " + g.Note,//"3FXR 1686 TATIANA BAHAMONDES-Servicio ejecutivo, transporte de personal",
-                      //CostingCode: "SUC01"
+              
                     }
               )
                   
@@ -158,7 +160,7 @@ async createEntries(expenses: any, report: any, gestion: any){
                       Debit: g.OriginalAmount.toString(),
                       Credit: "0",
                       LineMemo: gestion + " " + report.ExpenseReports.ReportNumber + ". " + report.ExpenseReports.Employee.Name + ". " + g.Note,//"3FXR 1686 TATIANA BAHAMONDES-Servicio ejecutivo, transporte de personal",
-                      //CostingCode: "SUC01"
+                     
                     }
                   )
               }
